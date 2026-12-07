@@ -5,13 +5,13 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Not, Repository } from 'typeorm';
+import { MediaFiles } from '../media/media-files.js';
 import {
   Book,
   PARENT_GATED_MOODS,
   type BookType,
   type ParentGatedMood,
 } from './book.entity.js';
-import { MediaFiles } from './media-files.js';
 import { PublishedBook } from './published-book.entity.js';
 import { TranslationService } from './translation.service.js';
 

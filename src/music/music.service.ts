@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { MediaFiles } from '../books/media-files.js';
+import { MediaFiles } from '../media/media-files.js';
 import { MusicTrack } from './music-track.entity.js';
 
 /** The sound file's extension, judged by its first bytes, or null if it isn't an MP3, M4A/AAC, Ogg or WAV. */
@@ -40,7 +40,7 @@ export class MusicService {
     return tracks.map(({ id, name, file }) => ({
       id,
       name,
-      url: `${origin}/media/${file}`,
+      url: `${this.media.baseUrl(origin)}/${file}`,
     }));
   }
 

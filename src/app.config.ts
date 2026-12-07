@@ -15,7 +15,19 @@ export const appConfig = registerAs('app', () => ({
     password: process.env.DB_PASSWORD ?? '',
     name: process.env.DB_NAME || 'storytime',
   } as const,
+  // Where uploaded books, pictures and music are kept (see src/media): `local`
+  // is MEDIA_ROOT on this server's disk, served at /media; `r2` a Cloudflare
+  // R2 bucket, served from its public address.
+  mediaStorage: mediaStorage(process.env.MEDIA_STORAGE),
   mediaRoot: process.env.MEDIA_ROOT || join(process.cwd(), 'media'),
+  r2: {
+    accountId: process.env.R2_ACCOUNT_ID?.trim() || undefined,
+    accessKeyId: process.env.R2_ACCESS_KEY_ID?.trim() || undefined,
+    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY?.trim() || undefined,
+    bucket: process.env.R2_BUCKET?.trim() || undefined,
+    publicUrl:
+      process.env.R2_PUBLIC_URL?.trim().replace(/\/+$/, '') || undefined,
+  },
   // Overrides the host used in absolute URLs (files, thumbnails, pagination).
   // When unset, the URL is built from the incoming request's Host header.
   publicUrl: process.env.PUBLIC_URL?.replace(/\/+$/, '') || undefined,
@@ -45,6 +57,14 @@ export const appConfig = registerAs('app', () => ({
       process.env.PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER?.trim() || undefined,
   },
 }));
+
+function mediaStorage(value: string | undefined) {
+  const storage = value?.trim().toLowerCase() || 'local';
+  if (storage !== 'local' && storage !== 'r2') {
+    throw new Error(`MEDIA_STORAGE must be local or r2, not "${value}"`);
+  }
+  return storage;
+}
 
 function isOn(value: string | undefined) {
   return ['1', 'true', 'yes', 'on'].includes(value?.trim().toLowerCase() ?? '');

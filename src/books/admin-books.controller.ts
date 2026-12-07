@@ -29,6 +29,7 @@ import { appConfig, type AppConfig } from '../app.config.js';
 import type { Admin } from '../auth/admin.entity.js';
 import { AdminAuthGuard, CurrentAdmin, StaffOnly } from '../auth/auth.guard.js';
 import { baseUrl } from '../common/base-url.js';
+import { MediaFiles } from '../media/media-files.js';
 import type { Book } from './book.entity.js';
 import { serializeBook } from './book.serializer.js';
 import { BooksService } from './books.service.js';
@@ -56,6 +57,7 @@ export class AdminBooksController {
   constructor(
     private readonly books: BooksService,
     private readonly live: PublishedBooksService,
+    private readonly media: MediaFiles,
     @Inject(appConfig.KEY) private readonly config: AppConfig,
   ) {}
 
@@ -67,9 +69,9 @@ export class AdminBooksController {
   ) {
     const books = await this.books.findAll(admin, query.status);
     const live = await this.live.findByIds(books.map((b) => b.id));
-    const origin = this.origin(request);
+    const mediaBase = this.mediaBase(request);
     return books.map((book) =>
-      serializeBook(book, live.get(book.id) ?? null, origin),
+      serializeBook(book, live.get(book.id) ?? null, mediaBase),
     );
   }
 
@@ -220,10 +222,10 @@ export class AdminBooksController {
 
   private async respond(book: Book, request: Request) {
     const live = await this.live.findOptional(book.id);
-    return serializeBook(book, live, this.origin(request));
+    return serializeBook(book, live, this.mediaBase(request));
   }
 
-  private origin(request: Request) {
-    return baseUrl(request, this.config.publicUrl);
+  private mediaBase(request: Request) {
+    return this.media.baseUrl(baseUrl(request, this.config.publicUrl));
   }
 }

@@ -10,11 +10,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { isStaff, isSuperAdmin, type Admin } from '../auth/admin.entity.js';
 import { CatalogService } from '../catalog/catalog.service.js';
+import { MediaFiles } from '../media/media-files.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { assertStudioFile, inspectAkuko, type AkukoSummary } from './akuko.js';
 import { Book, type BookStatus } from './book.entity.js';
 import { CreateBookDto, UpdateBookDto } from './dto/book-fields.dto.js';
-import { MediaFiles } from './media-files.js';
 import { NarratorsService } from './narrators.service.js';
 import { PublishedBooksService } from './published-books.service.js';
 
