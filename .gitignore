@@ -5,4 +5,5 @@ coverage/
 
 .env
 
-media/
+# Uploaded files (MEDIA_ROOT's default), not src/media.
+/media/

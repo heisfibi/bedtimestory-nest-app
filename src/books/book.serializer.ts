@@ -1,8 +1,9 @@
 import { Book } from './book.entity.js';
 import { PublishedBook } from './published-book.entity.js';
 
-const mediaUrl = (baseUrl: string, path: string | null) =>
-  path ? `${baseUrl}/media/${path}` : null;
+// `mediaBase` is MediaFiles.baseUrl(): where stored files are fetched from.
+const mediaUrl = (mediaBase: string, path: string | null) =>
+  path ? `${mediaBase}/${path}` : null;
 
 // What the mobile app reads. Its `Book` type (bedtime-story/type.d.ts) uses
 // id, title, level, mood, category, url, thumbnail, cover, title_translations
@@ -14,7 +15,7 @@ const mediaUrl = (baseUrl: string, path: string | null) =>
 // (PublishedBooksService.freeBookId); it locks the others.
 export function serializePublishedBook(
   book: PublishedBook,
-  baseUrl: string,
+  mediaBase: string,
   freeId: number | null,
 ) {
   return {
@@ -30,9 +31,9 @@ export function serializePublishedBook(
     creator: book.creator && { id: book.creator.id, name: book.creator.name },
     free: book.id === freeId,
     slide_count: book.slideCount,
-    url: mediaUrl(baseUrl, book.file)!,
-    thumbnail: mediaUrl(baseUrl, book.thumbnail),
-    cover: mediaUrl(baseUrl, book.cover),
+    url: mediaUrl(mediaBase, book.file)!,
+    thumbnail: mediaUrl(mediaBase, book.thumbnail),
+    cover: mediaUrl(mediaBase, book.cover),
     title_translations: book.titleTranslations.map(
       ({ language, lan, text }) => ({ language, lan, text }),
     ),
@@ -46,7 +47,7 @@ export function serializePublishedBook(
 export function serializeBook(
   book: Book,
   live: PublishedBook | null,
-  baseUrl: string,
+  mediaBase: string,
 ) {
   return {
     id: book.id,
@@ -67,9 +68,9 @@ export function serializeBook(
     submitted_at: book.submittedAt?.toISOString() ?? null,
     reviewed_at: book.reviewedAt?.toISOString() ?? null,
     slide_count: book.slideCount,
-    url: mediaUrl(baseUrl, book.file)!,
-    thumbnail: mediaUrl(baseUrl, book.thumbnail),
-    cover: mediaUrl(baseUrl, book.cover),
+    url: mediaUrl(mediaBase, book.file)!,
+    thumbnail: mediaUrl(mediaBase, book.thumbnail),
+    cover: mediaUrl(mediaBase, book.cover),
     live: live && {
       since: live.createdAt.toISOString(),
       updated_at: live.updatedAt.toISOString(),

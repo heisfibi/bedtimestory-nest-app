@@ -13,6 +13,7 @@ import { AppIntegrityGuard } from '../app-integrity/app-integrity.guard.js';
 import type { Request } from 'express';
 import { appConfig, type AppConfig } from '../app.config.js';
 import { baseUrl } from '../common/base-url.js';
+import { MediaFiles } from '../media/media-files.js';
 import { serializePublishedBook } from './book.serializer.js';
 import {
   ListBooksQueryDto,
@@ -26,6 +27,7 @@ import { PublishedBooksService } from './published-books.service.js';
 export class BooksController {
   constructor(
     private readonly published: PublishedBooksService,
+    private readonly media: MediaFiles,
     @Inject(appConfig.KEY) private readonly config: AppConfig,
   ) {}
 
@@ -56,7 +58,7 @@ export class BooksController {
       next: page < lastPage ? pageUrl(page + 1) : null,
       previous: page > 1 ? pageUrl(page - 1) : null,
       results: items.map((book) =>
-        serializePublishedBook(book, origin, freeId),
+        serializePublishedBook(book, this.media.baseUrl(origin), freeId),
       ),
     };
   }
@@ -78,7 +80,7 @@ export class BooksController {
     return books.map((book) => {
       const { url: _file, ...rest } = serializePublishedBook(
         book,
-        this.origin(request),
+        this.mediaBase(request),
         freeId,
       );
       return rest;
@@ -93,12 +95,16 @@ export class BooksController {
   ) {
     return serializePublishedBook(
       await this.published.findOne(id),
-      this.origin(request),
+      this.mediaBase(request),
       await this.published.freeBookId(),
     );
   }
 
   private origin(request: Request) {
     return baseUrl(request, this.config.publicUrl);
+  }
+
+  private mediaBase(request: Request) {
+    return this.media.baseUrl(this.origin(request));
   }
 }

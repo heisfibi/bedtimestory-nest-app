@@ -1,9 +1,9 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { MediaFiles } from '../media/media-files.js';
 import { inspectAkuko } from './akuko.js';
 import { Book } from './book.entity.js';
-import { MediaFiles } from './media-files.js';
 import { Narrator } from './narrator.entity.js';
 
 /** The narrators the studio offers when choosing who reads a voice-over. */

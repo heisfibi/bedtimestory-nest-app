@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { MediaFiles } from '../books/media-files.js';
+import { MediaFiles } from '../media/media-files.js';
 import { AppBackground } from './background.entity.js';
 import {
   BACKGROUND_SLOTS,
@@ -24,7 +24,7 @@ export class BackgroundsService {
     for (const row of rows) {
       if (!isBackgroundSlot(row.slot)) continue;
       result[row.slot] = {
-        url: `${origin}/media/${row.image}`,
+        url: `${this.media.baseUrl(origin)}/${row.image}`,
         updated_at: row.updatedAt.toISOString(),
       };
     }
